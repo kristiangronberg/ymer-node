@@ -7,10 +7,10 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Schemas do
   and the notes of `check` and `create` point there.
   """
 
-  @script %{
+  @id %{
     "type" => "string",
     "description" =>
-      "A script's or library's name — derived from its module, so `Script.Hex` " <>
+      "A script's or library's id: its name, derived from its module, so `Script.Hex` " <>
         ~s|is "hex" and `Library.Crosskey` is "crosskey". | <>
         "`scripts list` names them all.",
     "minLength" => 1,
@@ -67,7 +67,7 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Schemas do
       required: ["code"],
       defaults: %{},
       notes:
-        "The name is derived, never given, so there is no name argument. A name " <>
+        "The name is derived, never given, so there is no id argument. A name " <>
           "that already exists is refused, pointing at `update` — two scripts with " <>
           "one name would be different code, and answering the existing one would " <>
           "hide a write that did nothing. The contract the code must satisfy is " <>
@@ -76,8 +76,8 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Schemas do
     },
     update: %{
       description: "Replace one script's code, whole",
-      properties: %{"script" => @script, "code" => @code},
-      required: ["script", "code"],
+      properties: %{"id" => @id, "code" => @code},
+      required: ["id", "code"],
       defaults: %{},
       notes:
         "Whole replacement, not a patch, and there is no version history — the " <>
@@ -92,8 +92,8 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Schemas do
     },
     accept: %{
       description: "Mark a script's stored code accepted, as of now",
-      properties: %{"script" => @script},
-      required: ["script"],
+      properties: %{"id" => @id},
+      required: ["id"],
       defaults: %{},
       notes:
         "Rarely needed today: `create` and `update` already accept what they " <>
@@ -103,8 +103,8 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Schemas do
     },
     remove: %{
       description: "Permanently delete a script and unload it",
-      properties: %{"script" => @script},
-      required: ["script"],
+      properties: %{"id" => @id},
+      required: ["id"],
       defaults: %{},
       notes:
         "Hard delete, and the code is not kept anywhere — take a copy first if " <>

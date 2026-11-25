@@ -70,7 +70,7 @@ defmodule YmerNode.Mcp.Tools.References.Schemas do
     "description" =>
       "Derived uri classification: web (any http/https), file (file:// or " <>
         "path-like), other (a non-http scheme, such as an app deep link), or the " <>
-        "name of any accepted script that claims the uri's host. Derived from the " <>
+        "id of any accepted script that claims the uri's host. Derived from the " <>
         "uri, never typed — every result carries its source."
   }
 
@@ -119,7 +119,7 @@ defmodule YmerNode.Mcp.Tools.References.Schemas do
     find: %{
       description: "Find references by tags, source, and/or a ranked free-text query",
       properties: %{
-        "query" => %{
+        "q" => %{
           "type" => "string",
           "description" => "Free text to rank by (topics, names, identifiers).",
           "minLength" => 1
@@ -131,11 +131,11 @@ defmodule YmerNode.Mcp.Tools.References.Schemas do
       required: [],
       defaults: %{},
       notes:
-        "At least one of query/tags/source is required — use `list` to browse " <>
+        "At least one of q/tags/source is required — use `list` to browse " <>
           "everything. `mode` names the ranking that ran: 'keyword' (distinct-term " <>
           "match over ALL text fields — title, description, fragment, uri, tags — so " <>
           "an identifier matches a reference whose uri carries it) or 'filter' (no " <>
-          "query given; filters only, newest first). Every result embeds its derived " <>
+          "q given; filters only, newest first). Every result embeds its derived " <>
           "`source` and, where one is derivable, a fetch `recipe` (tool + action + " <>
           "params): read serves the target's content from the cache, fetching it " <>
           "through that recipe on a miss.",
@@ -248,7 +248,7 @@ defmodule YmerNode.Mcp.Tools.References.Schemas do
       required: ["id", "cadence_minutes", "lifetime_hours"],
       defaults: %{},
       notes:
-        "Starts a watch — a schedule this reference owns, named reference-<id> — " <>
+        "Starts a watch — a schedule this reference owns, its id reference-<id> — " <>
           "that refreshes the entry every cadence_minutes (5, 15, 30 or 60) for " <>
           "lifetime_hours (1–12), and refreshes once now. Watching a watched " <>
           "reference replaces its cadence and lifetime. schedules list shows it " <>

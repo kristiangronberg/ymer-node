@@ -257,7 +257,7 @@ defmodule YmerNode.References.Sources do
       tool: "scripts",
       action: "run",
       params: %{
-        "script" => declaration.name,
+        "id" => declaration.name,
         "action" => declaration.action,
         "args" => %{"url" => uri}
       }

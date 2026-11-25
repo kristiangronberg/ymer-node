@@ -40,6 +40,7 @@ defmodule YmerNode.Mcp.Tools.References.Actions do
 
   alias YmerNode.Mcp.Tools.Helpers
   alias YmerNode.Mcp.Tools.References.{Errors, Format, Validate}
+  alias YmerNode.Mcp.Tools.ScheduleFormat
   alias YmerNode.References
   alias YmerNode.References.{Cache, Sources}
   alias YmerNode.Schedules
@@ -62,7 +63,7 @@ defmodule YmerNode.Mcp.Tools.References.Actions do
     declarations = Sources.declarations()
     ctx = %{action_verb: "find references", data: data, declarations: declarations}
 
-    with {:ok, query} <- Validate.optional_query(data["query"]),
+    with {:ok, query} <- Validate.optional_query(data["q"]),
          {:ok, tags} <- Validate.tags(data["tags"]),
          {:ok, source} <- Validate.source(data["source"], declarations),
          :ok <- Validate.some_criterion(query, tags, source),
@@ -199,7 +200,7 @@ defmodule YmerNode.Mcp.Tools.References.Actions do
          {:ok, hours} <- Validate.hours(data["lifetime_hours"]),
          {:ok, reference} <- References.get_reference(id),
          {:ok, watch} <- Schedules.watch(reference, minutes, hours) do
-      {:ok, %{watch: watch, refresh: refresh_now(reference)}, %{}}
+      {:ok, %{watch: ScheduleFormat.entry(watch), refresh: refresh_now(reference)}, %{}}
     else
       {:error, reason} -> {:error, {reason, ctx}}
     end

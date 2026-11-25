@@ -73,9 +73,9 @@ defmodule YmerNode.Mcp.Tools.Scripts.ErrorsTest do
   end
 
   test "renders a wrong-typed argument with what it should have been" do
-    reason = {:wrong_type, %{key: "script", expected: "a string", got: 123}}
+    reason = {:wrong_type, %{key: "id", expected: "a string", got: 123}}
 
-    assert Errors.format(reason) == "`script` must be a string, got 123."
+    assert Errors.format(reason) == "`id` must be a string, got 123."
   end
 
   test "falls through on a reason nothing here names" do

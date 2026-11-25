@@ -185,7 +185,7 @@ defmodule YmerNode.References.Cache do
   """
   def recipe(%Reference{} = reference, declarations) when is_list(declarations) do
     case Sources.classify(reference.uri, declarations) do
-      %{recipe: %{params: %{"script" => script, "action" => action}}} ->
+      %{recipe: %{params: %{"id" => script, "action" => action}}} ->
         mode = Enum.find_value(declarations, "text", &(&1.name == script && &1.cache))
         {:ok, %{script: script, action: action, cache: mode}}
 

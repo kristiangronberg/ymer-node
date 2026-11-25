@@ -11,10 +11,10 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.HintsTest do
        """
   test "create, update and accept steer at describing the script on the scripts tool" do
     for action <- [:create, :update, :accept] do
-      assert [hint] = Hints.for(action, %{script: "hex"})
+      assert [hint] = Hints.for(action, %{id: "hex"})
       assert hint.tool == "scripts"
       assert hint.action == "describe"
-      assert hint.example == %{data: %{script: "hex"}}
+      assert hint.example == %{data: %{id: "hex"}}
     end
   end
 

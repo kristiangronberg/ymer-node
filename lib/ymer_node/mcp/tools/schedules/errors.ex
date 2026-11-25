@@ -20,7 +20,7 @@ defmodule YmerNode.Mcp.Tools.Schedules.Errors do
   def message({:name_taken, detail}, _ctx), do: "#{detail}. `list` shows it."
 
   def message({:reserved_name, detail}, _ctx),
-    do: "#{detail}. Choose another name, or start a watch with `references watch`."
+    do: "#{detail}. Choose another id, or start a watch with `references watch`."
 
   def message({:watch, detail}, _ctx), do: "#{detail}."
 
@@ -39,7 +39,7 @@ defmodule YmerNode.Mcp.Tools.Schedules.Errors do
         "with `#{CLI.instruction("scripts accept")}`."
 
   def message({:not_runnable, detail}, _ctx),
-    do: "#{detail}. `scripts list` shows which names are scripts."
+    do: "#{detail}. `scripts list` shows which ids are scripts."
 
   def message({:not_loaded, detail}, _ctx),
     do: "#{detail}. `scripts describe` shows why it will not run."

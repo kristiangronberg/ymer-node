@@ -201,6 +201,10 @@ _Avoid_: server module (for this concept), router module, endpoint module
 
 ## N
 
+### naming rule
+Defined in `YmerNode` — § The MCP surface.
+_Avoid_: subject, role, target (for the entity an action acts on)
+
 ### node
 
 A running Ymer Node: the application started from a release that carries

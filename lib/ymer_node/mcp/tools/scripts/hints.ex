@@ -24,13 +24,13 @@ defmodule YmerNode.Mcp.Tools.Scripts.Hints do
 
   def for(_action, _hint_context), do: []
 
-  defp run_hint(%{script: script, action: action}) do
+  defp run_hint(%{id: id, action: action}) do
     [
       Hint.new(
         tool: "scripts",
         action: "run",
-        description: "Run #{script}'s #{action} action",
-        example: %{data: %{script: script, action: action, args: %{}}}
+        description: "Run #{id}'s #{action} action",
+        example: %{data: %{id: id, action: action, args: %{}}}
       )
     ]
   end
@@ -39,13 +39,13 @@ defmodule YmerNode.Mcp.Tools.Scripts.Hints do
 
   # No example, for the reason `script_author`'s own check hint carries none:
   # the caller holds the code, and echoing it would double the answer.
-  defp sharing_hint(%{script: script, code: true}) do
+  defp sharing_hint(%{id: id, code: true}) do
     [
       Hint.new(
         tool: "script_author",
         action: "check",
         description:
-          "To share #{script}, hand this code to the receiving node's session: " <>
+          "To share #{id}, hand this code to the receiving node's session: " <>
             "`check` then `create` there make it that node's own script, and the " <>
             "person there sets the secrets `declarations` names"
       )

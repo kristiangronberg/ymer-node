@@ -21,7 +21,7 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.ActionsTest do
       purge_on_exit(segment)
 
       assert {:ok, checked, hint_context} = Actions.run(:check, %{"code" => code(segment)})
-      assert checked.name == Macro.underscore(segment)
+      assert checked.id == Macro.underscore(segment)
       assert checked.contract == 2
       assert %{"ping" => %{write: false}} = checked.actions
       assert checked.existing == false
@@ -41,12 +41,12 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.ActionsTest do
       purge_on_exit(segment)
 
       assert {:ok, detail, hint_context} = Actions.run(:create, %{"code" => code(segment)})
-      assert detail.name == Macro.underscore(segment)
+      assert detail.id == Macro.underscore(segment)
       assert detail.origin == "authored"
       assert detail.accepted == true
       assert detail.loaded == true
       assert %{"fetch" => %{write: false}} = detail.actions
-      assert hint_context == %{script: detail.name}
+      assert hint_context == %{id: detail.id}
     end
 
     test "refuses a name that already exists" do
@@ -70,7 +70,7 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.ActionsTest do
         |> String.replace(~s|"1.0.0"|, ~s|"1.1.0"|)
 
       assert {:ok, detail, _hint} =
-               Actions.run(:update, %{"script" => before.name, "code" => reworded})
+               Actions.run(:update, %{"id" => before.id, "code" => reworded})
 
       assert detail.description == "reworded"
     end
@@ -83,7 +83,7 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.ActionsTest do
       assert {:ok, stored, _hint} = Actions.run(:create, %{"code" => code(segment)})
 
       assert {:error, {{:name_mismatch, _detail}, %{action_verb: "update a script"}}} =
-               Actions.run(:update, %{"script" => stored.name, "code" => code(other)})
+               Actions.run(:update, %{"id" => stored.id, "code" => code(other)})
     end
   end
 
@@ -93,12 +93,12 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.ActionsTest do
       purge_on_exit(segment)
       assert {:ok, stored, _hint} = Actions.run(:create, %{"code" => code(segment)})
 
-      Scripts.get(stored.name)
+      Scripts.get(stored.id)
       |> elem(1)
       |> Scripts.Script.changeset(%{accepted_hash: "not the code hash"})
       |> Repo.update!()
 
-      assert {:ok, detail, _hint} = Actions.run(:accept, %{"script" => stored.name})
+      assert {:ok, detail, _hint} = Actions.run(:accept, %{"id" => stored.id})
       assert detail.accepted == true
     end
   end
@@ -109,8 +109,8 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.ActionsTest do
       purge_on_exit(segment)
       assert {:ok, stored, _hint} = Actions.run(:create, %{"code" => code(segment)})
 
-      assert {:ok, %{removed: name}, %{}} = Actions.run(:remove, %{"script" => stored.name})
-      assert name == stored.name
+      assert {:ok, %{removed: name}, %{}} = Actions.run(:remove, %{"id" => stored.id})
+      assert name == stored.id
       assert Repo.aggregate(Scripts.Script, :count) == 0
     end
 
@@ -122,20 +122,20 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.ActionsTest do
       {:ok, _entry} =
         YmerNode.Schedules.add(%{
           name: "morning-report",
-          script: stored.name,
+          script: stored.id,
           action: "ping",
           cron_expression: "0 7 * * *"
         })
 
       assert {:ok, %{removed: name, schedules: ["morning-report"]}, %{}} =
-               Actions.run(:remove, %{"script" => stored.name})
+               Actions.run(:remove, %{"id" => stored.id})
 
-      assert name == stored.name
+      assert name == stored.id
     end
 
     test "refuses a script that is not there" do
       assert {:error, {{:not_found, _detail}, %{action_verb: "remove a script"}}} =
-               Actions.run(:remove, %{"script" => "absent"})
+               Actions.run(:remove, %{"id" => "absent"})
     end
   end
 
@@ -148,14 +148,14 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.ActionsTest do
                Actions.run(:create, %{"code" => 7})
 
       assert {:error, {{:wrong_type, %{key: "code", got: 7}}, _ctx}} =
-               Actions.run(:update, %{"script" => "hex", "code" => 7})
+               Actions.run(:update, %{"id" => "hex", "code" => 7})
     end
 
-    test "answer a message for a non-string script on every action that takes one" do
+    test "answer a message for a non-string id on every action that takes one" do
       for action <- [:update, :accept, :remove] do
-        data = %{"script" => %{"name" => "hex"}, "code" => "x"}
+        data = %{"id" => %{"name" => "hex"}, "code" => "x"}
 
-        assert {:error, {{:wrong_type, %{key: "script"}}, _ctx}} = Actions.run(action, data)
+        assert {:error, {{:wrong_type, %{key: "id"}}, _ctx}} = Actions.run(action, data)
       end
     end
   end

@@ -18,13 +18,13 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Hints do
   """
   alias Wymcp.Hint
 
-  def for(action, %{script: script}) when action in [:create, :update, :accept] do
+  def for(action, %{id: id}) when action in [:create, :update, :accept] do
     [
       Hint.new(
         tool: "scripts",
         action: "describe",
-        description: "See #{script}'s actions and their arguments",
-        example: %{data: %{script: script}}
+        description: "See #{id}'s actions and their arguments",
+        example: %{data: %{id: id}}
       )
     ]
   end

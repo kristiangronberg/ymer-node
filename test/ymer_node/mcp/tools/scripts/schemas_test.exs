@@ -37,9 +37,9 @@ defmodule YmerNode.Mcp.Tools.Scripts.SchemasTest do
 
   test "requires what each action cannot work without" do
     assert Schemas.all().list.required == []
-    assert Schemas.all().describe.required == ["script"]
+    assert Schemas.all().describe.required == ["id"]
     assert Schemas.all().info.required == ["name"]
-    assert Schemas.all().run.required == ["script", "action"]
+    assert Schemas.all().run.required == ["id", "action"]
   end
 
   test "defaults code off and args empty" do

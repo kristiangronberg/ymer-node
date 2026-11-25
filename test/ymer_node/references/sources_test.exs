@@ -30,7 +30,7 @@ defmodule YmerNode.References.SourcesTest do
                tool: "scripts",
                action: "run",
                params: %{
-                 "script" => "tracker",
+                 "id" => "tracker",
                  "action" => "issue",
                  "args" => %{"url" => "https://tracker.example.fi/browse/ABC-1"}
                }
@@ -207,7 +207,7 @@ defmodule YmerNode.References.SourcesTest do
       assert %{source: "web", recipe: recipe} = classify(uri, [@fallback | @declarations])
 
       assert recipe.params == %{
-               "script" => "webpage",
+               "id" => "webpage",
                "action" => "fetch",
                "args" => %{"url" => uri}
              }

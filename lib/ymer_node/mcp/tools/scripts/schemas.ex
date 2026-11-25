@@ -11,10 +11,10 @@ defmodule YmerNode.Mcp.Tools.Scripts.Schemas do
   """
   alias YmerNode.Scripts.PackageDocs
 
-  @script %{
+  @id %{
     "type" => "string",
     "description" =>
-      ~s|The script's or library's name — derived from its module, so `Script.Hex` | <>
+      ~s|The script's or library's id: its name, derived from its module, so `Script.Hex` | <>
         ~s|is "hex", `Script.ReqTest` is "req_test" and `Library.Crosskey` is | <>
         ~s|"crosskey". `list` names them all.|,
     "minLength" => 1,
@@ -61,7 +61,7 @@ defmodule YmerNode.Mcp.Tools.Scripts.Schemas do
       required: [],
       defaults: %{},
       notes:
-        "Slim: name, kind, version, description, origin, action names, and " <>
+        "Slim: id, kind, version, description, origin, action names, and " <>
           "whether the row is accepted and compiled. Scripts and libraries are one " <>
           "list; a library has no actions and never runs. A script that is not " <>
           "BOTH accepted and compiled cannot run, and carries the reason why — it " <>
@@ -71,8 +71,8 @@ defmodule YmerNode.Mcp.Tools.Scripts.Schemas do
     },
     describe: %{
       description: "One script in full: its actions, their arguments, their write marks",
-      properties: %{"script" => @script, "code" => @code},
-      required: ["script"],
+      properties: %{"id" => @id, "code" => @code},
+      required: ["id"],
       defaults: %{"code" => false},
       notes:
         "The call to make before `run`: it reports each action's properties and " <>
@@ -84,11 +84,12 @@ defmodule YmerNode.Mcp.Tools.Scripts.Schemas do
           "action answers (`cache`), and whether it is the web fallback " <>
           "(`web_fallback`); the secrets' VALUES " <>
           "never appear here or anywhere else. A script also lists the " <>
-          "`libraries` it declares, each with its requirement and the version " <>
-          "this node holds. A library answers its `api` — each documented " <>
+          "`libraries` it declares, each by `script_id` with its requirement and " <>
+          "the version this node holds. A library answers its `api` — each documented " <>
           "function with its signature and doc, the calls a script makes — and " <>
-          "its `dependents`, the scripts declaring it. With `code: true` the " <>
-          "answer carries the code as well, and a hint says how to share it.",
+          "its `dependents`, the scripts declaring it, each by `script_id` with its " <>
+          "requirement. With `code: true` the answer carries the code as well, and " <>
+          "a hint says how to share it.",
       related: ["run", "list"]
     },
     guide: %{
@@ -142,8 +143,8 @@ defmodule YmerNode.Mcp.Tools.Scripts.Schemas do
     },
     run: %{
       description: "Run one of a script's actions",
-      properties: %{"script" => @script, "action" => @action, "args" => @args},
-      required: ["script", "action"],
+      properties: %{"id" => @id, "action" => @action, "args" => @args},
+      required: ["id", "action"],
       defaults: %{"args" => %{}},
       notes:
         "Runs only while the script is accepted at exactly the code stored — an " <>

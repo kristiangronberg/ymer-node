@@ -41,7 +41,7 @@ defmodule YmerNode.Mcp.Tools.References.CacheActionsTest do
       assert %{fetched: true, text: "# Page\n", lines: 1, total_lines: 2, next: %{offset: 2}} =
                first
 
-      assert %{format: "text/plain", reference: id, fetched_at: _at, checked_at: _checked} = first
+      assert %{format: "text/plain", id: id, fetched_at: _at, checked_at: _checked} = first
       assert id == reference.id
 
       assert {:ok, second, %{}} = Actions.run(:read, %{"id" => reference.id, "offset" => "2"})
@@ -103,7 +103,7 @@ defmodule YmerNode.Mcp.Tools.References.CacheActionsTest do
       assert %{"type" => "image", "mimeType" => "image/png", "data" => data} = image
       assert Base.decode64!(data) == <<137, 80, 78, 71, 13, 10, 26, 10>>
       assert %{"type" => "text", "text" => json} = text
-      assert %{"format" => "image/png", "reference" => _id} = decoded = JSON.decode!(json)
+      assert %{"format" => "image/png", "id" => _id} = decoded = JSON.decode!(json)
       refute Map.has_key?(decoded, "image")
     end
 
@@ -149,7 +149,7 @@ defmodule YmerNode.Mcp.Tools.References.CacheActionsTest do
                  "lifetime_hours" => "2"
                })
 
-      assert %{name: name, watch: %{reference: _id}, cron_expression: "*/15 * * * *"} = watch
+      assert %{id: name, watch: %{reference_id: _id}, cron_expression: "*/15 * * * *"} = watch
       assert %{outcome: "fetched"} = refresh
 
       assert {:ok, %{removed: ^name}, %{}} = Actions.run(:unwatch, %{"id" => reference.id})
@@ -159,7 +159,7 @@ defmodule YmerNode.Mcp.Tools.References.CacheActionsTest do
     test "reports a failed first refresh beside the watch it still starts" do
       reference = reference!("https://legacy.example.test/page")
 
-      assert {:ok, %{watch: %{name: _name}, refresh: %{error: error}}, %{}} =
+      assert {:ok, %{watch: %{id: _name}, refresh: %{error: error}}, %{}} =
                Actions.run(:watch, %{
                  "id" => reference.id,
                  "cadence_minutes" => 5,

@@ -106,7 +106,7 @@ defmodule YmerNode.Mcp.Tools.References.ActionsTest do
       hit = reference!(%{title: "release checklist"})
       _miss = reference!(%{title: "unrelated"})
 
-      assert {:ok, response, %{}} = Actions.run(:find, %{"query" => "release"})
+      assert {:ok, response, %{}} = Actions.run(:find, %{"q" => "release"})
       assert response.mode == "keyword"
       assert [%{id: id, score: 1}] = response.results
       assert id == hit.id
@@ -119,10 +119,10 @@ defmodule YmerNode.Mcp.Tools.References.ActionsTest do
          a failure here means two faults collapsed into one message.
          """
     test "value-blind params are rejected with distinct errors" do
-      assert {:error, {:empty_query, _}} = Actions.run(:find, %{"query" => "   "})
+      assert {:error, {:empty_query, _}} = Actions.run(:find, %{"q" => "   "})
       assert {:error, {:invalid_tags, _}} = Actions.run(:find, %{"tags" => [1, 2]})
       assert {:error, {:invalid_source, _}} = Actions.run(:find, %{"source" => "no-such-script"})
-      assert {:error, {:invalid_limit, _}} = Actions.run(:find, %{"query" => "x", "limit" => 0})
+      assert {:error, {:invalid_limit, _}} = Actions.run(:find, %{"q" => "x", "limit" => 0})
     end
   end
 

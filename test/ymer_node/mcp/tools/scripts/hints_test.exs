@@ -4,10 +4,10 @@ defmodule YmerNode.Mcp.Tools.Scripts.HintsTest do
   alias YmerNode.Mcp.Tools.Scripts.Hints
 
   test "describe steers at running the script" do
-    assert [hint] = Hints.for(:describe, %{script: "hex", action: "package"})
+    assert [hint] = Hints.for(:describe, %{id: "hex", action: "package"})
     assert hint.tool == "scripts"
     assert hint.action == "run"
-    assert hint.example == %{data: %{script: "hex", action: "package", args: %{}}}
+    assert hint.example == %{data: %{id: "hex", action: "package", args: %{}}}
   end
 
   @tag doc: """
@@ -21,7 +21,7 @@ defmodule YmerNode.Mcp.Tools.Scripts.HintsTest do
   end
 
   test "describe steers at sharing as well when the code was asked for" do
-    assert [run, share] = Hints.for(:describe, %{script: "hex", action: "package", code: true})
+    assert [run, share] = Hints.for(:describe, %{id: "hex", action: "package", code: true})
     assert run.action == "run"
     assert share.tool == "script_author"
     assert share.action == "check"
@@ -36,12 +36,12 @@ defmodule YmerNode.Mcp.Tools.Scripts.HintsTest do
        told nothing about where it goes.
        """
   test "a script that cannot run still shares when its code was asked for" do
-    assert [share] = Hints.for(:describe, %{script: "hex", code: true})
+    assert [share] = Hints.for(:describe, %{id: "hex", code: true})
     assert share.action == "check"
   end
 
   test "list and run emit nothing" do
     assert Hints.for(:list, %{}) == []
-    assert Hints.for(:run, %{script: "hex", action: "package"}) == []
+    assert Hints.for(:run, %{id: "hex", action: "package"}) == []
   end
 end

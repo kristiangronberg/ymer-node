@@ -24,7 +24,7 @@ defmodule YmerNode.Mcp.Tools.Scripts.ActionsTest do
       script = create!(segment())
 
       assert {:ok, %{count: 1, scripts: [entry]}, %{}} = Actions.run(:list, %{})
-      assert entry.name == script.name
+      assert entry.id == script.name
       assert entry.accepted == true
       assert entry.actions == ["fetch", "ping"]
       refute Map.has_key?(entry, :code)
@@ -39,18 +39,18 @@ defmodule YmerNode.Mcp.Tools.Scripts.ActionsTest do
     test "answers the full shape and steers at a run" do
       script = create!(segment())
 
-      assert {:ok, detail, hint_context} = Actions.run(:describe, %{"script" => script.name})
+      assert {:ok, detail, hint_context} = Actions.run(:describe, %{"id" => script.name})
       assert detail.contract == 2
       assert %{"ping" => %{write: false}} = detail.actions
       refute Map.has_key?(detail, :code)
-      assert hint_context == %{script: script.name, action: "fetch"}
+      assert hint_context == %{id: script.name, action: "fetch"}
     end
 
     test "carries the code when it is asked for" do
       script = create!(segment())
 
       assert {:ok, detail, _hint} =
-               Actions.run(:describe, %{"script" => script.name, "code" => true})
+               Actions.run(:describe, %{"id" => script.name, "code" => true})
 
       assert detail.code == script.code
     end
@@ -59,9 +59,9 @@ defmodule YmerNode.Mcp.Tools.Scripts.ActionsTest do
       script = create!(segment())
 
       assert {:ok, _detail, hint_context} =
-               Actions.run(:describe, %{"script" => script.name, "code" => true})
+               Actions.run(:describe, %{"id" => script.name, "code" => true})
 
-      assert hint_context == %{script: script.name, action: "fetch", code: true}
+      assert hint_context == %{id: script.name, action: "fetch", code: true}
     end
 
     test "steers nowhere for a script that could not run" do
@@ -71,14 +71,14 @@ defmodule YmerNode.Mcp.Tools.Scripts.ActionsTest do
       |> Script.changeset(%{accepted_hash: "not the code hash"})
       |> Repo.update!()
 
-      assert {:ok, detail, hint_context} = Actions.run(:describe, %{"script" => script.name})
+      assert {:ok, detail, hint_context} = Actions.run(:describe, %{"id" => script.name})
       assert detail.accepted == false
       assert hint_context == %{}
     end
 
     test "refuses a script that is not there" do
       assert {:error, {{:not_found, _detail}, %{action_verb: "describe a script"}}} =
-               Actions.run(:describe, %{"script" => "absent"})
+               Actions.run(:describe, %{"id" => "absent"})
     end
   end
 
@@ -137,9 +137,9 @@ defmodule YmerNode.Mcp.Tools.Scripts.ActionsTest do
       script = create!(segment())
 
       assert {:ok, answer, %{}} =
-               Actions.run(:run, %{"script" => script.name, "action" => "ping"})
+               Actions.run(:run, %{"id" => script.name, "action" => "ping"})
 
-      assert answer == %{script: script.name, action: "ping", result: %{"pong" => true}}
+      assert answer == %{id: script.name, action: "ping", result: %{"pong" => true}}
     end
 
     test "passes args through to the action" do
@@ -147,7 +147,7 @@ defmodule YmerNode.Mcp.Tools.Scripts.ActionsTest do
 
       assert {:ok, %{result: %{"url" => "https://hex.pm"}}, %{}} =
                Actions.run(:run, %{
-                 "script" => script.name,
+                 "id" => script.name,
                  "action" => "fetch",
                  "args" => %{"url" => "https://hex.pm"}
                })
@@ -157,29 +157,29 @@ defmodule YmerNode.Mcp.Tools.Scripts.ActionsTest do
       script = create!(segment())
 
       assert {:error, {{:invalid_args, detail}, %{action_verb: "run a script"}}} =
-               Actions.run(:run, %{"script" => script.name, "action" => "fetch"})
+               Actions.run(:run, %{"id" => script.name, "action" => "fetch"})
 
       assert detail =~ "url"
     end
   end
 
   describe "the wrong-typed twins" do
-    test "answer a message for a non-string script, on both actions that take one" do
-      assert {:error, {{:wrong_type, %{key: "script", got: 123}}, _ctx}} =
-               Actions.run(:describe, %{"script" => 123})
+    test "answer a message for a non-string id, on both actions that take one" do
+      assert {:error, {{:wrong_type, %{key: "id", got: 123}}, _ctx}} =
+               Actions.run(:describe, %{"id" => 123})
 
-      assert {:error, {{:wrong_type, %{key: "script", got: 123}}, _ctx}} =
-               Actions.run(:run, %{"script" => 123, "action" => "ping"})
+      assert {:error, {{:wrong_type, %{key: "id", got: 123}}, _ctx}} =
+               Actions.run(:run, %{"id" => 123, "action" => "ping"})
     end
 
     test "answer a message for a non-string action" do
       assert {:error, {{:wrong_type, %{key: "action", got: ["ping"]}}, _ctx}} =
-               Actions.run(:run, %{"script" => "hex", "action" => ["ping"]})
+               Actions.run(:run, %{"id" => "hex", "action" => ["ping"]})
     end
 
     test "answer a message for args that are not an object" do
       assert {:error, {{:wrong_type, %{key: "args", got: "url=x"}}, _ctx}} =
-               Actions.run(:run, %{"script" => "hex", "action" => "fetch", "args" => "url=x"})
+               Actions.run(:run, %{"id" => "hex", "action" => "fetch", "args" => "url=x"})
     end
 
     test "answer a message for a non-string package name" do
@@ -191,7 +191,7 @@ defmodule YmerNode.Mcp.Tools.Scripts.ActionsTest do
       script = create!(segment())
 
       assert {:error, {{:wrong_type, %{key: "code", got: "yes"}}, _ctx}} =
-               Actions.run(:describe, %{"script" => script.name, "code" => "yes"})
+               Actions.run(:describe, %{"id" => script.name, "code" => "yes"})
     end
   end
 

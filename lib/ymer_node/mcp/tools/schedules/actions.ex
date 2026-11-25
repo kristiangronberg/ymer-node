@@ -8,11 +8,12 @@ defmodule YmerNode.Mcp.Tools.Schedules.Actions do
   that answers a message rather than letting the context's own guard raise.
   `args`, `lifetime` and — on `update` — `cron_expression` are optional, so they
   are typed as they are taken, where a wrong one still has its key to name; a
-  JSON null is taken as the key left out. What the values *mean* — a name's
+  JSON null is taken as the key left out. What the values *mean* — an id's
   rule, a cron expression, a lifetime, args against the action's schema — the
   context judges, refusing each with a reason that names it.
   """
   alias YmerNode.Mcp.Tools.Helpers
+  alias YmerNode.Mcp.Tools.ScheduleFormat
   alias YmerNode.Schedules
 
   @optional [
@@ -25,22 +26,26 @@ defmodule YmerNode.Mcp.Tools.Schedules.Actions do
 
   def run(
         :add,
-        %{"name" => name, "script" => script, "action" => action, "cron_expression" => expression} =
-          data
+        %{
+          "id" => id,
+          "script_id" => script,
+          "action" => action,
+          "cron_expression" => expression
+        } = data
       )
-      when is_binary(name) and is_binary(script) and is_binary(action) and is_binary(expression),
-      do: add(%{name: name, script: script, action: action, cron_expression: expression}, data)
+      when is_binary(id) and is_binary(script) and is_binary(action) and is_binary(expression),
+      do: add(%{name: id, script: script, action: action, cron_expression: expression}, data)
 
-  def run(:update, %{"name" => name} = data) when is_binary(name), do: update(name, data)
-  def run(:remove, %{"name" => name}) when is_binary(name), do: remove(name)
+  def run(:update, %{"id" => id} = data) when is_binary(id), do: update(id, data)
+  def run(:remove, %{"id" => id}) when is_binary(id), do: remove(id)
 
   # The wrong-typed twins, after every guarded head.
-  def run(action, %{"name" => name})
-      when action in [:add, :update, :remove] and not is_binary(name),
-      do: Helpers.wrong_type("name", "a string", name, verb(action))
+  def run(action, %{"id" => id})
+      when action in [:add, :update, :remove] and not is_binary(id),
+      do: Helpers.wrong_type("id", "a string", id, verb(action))
 
-  def run(:add, %{"script" => script}) when not is_binary(script),
-    do: Helpers.wrong_type("script", "a string", script, verb(:add))
+  def run(:add, %{"script_id" => script}) when not is_binary(script),
+    do: Helpers.wrong_type("script_id", "a string", script, verb(:add))
 
   def run(:add, %{"action" => action}) when not is_binary(action),
     do: Helpers.wrong_type("action", "a string", action, verb(:add))
@@ -49,7 +54,7 @@ defmodule YmerNode.Mcp.Tools.Schedules.Actions do
     do: Helpers.wrong_type("cron_expression", "a string", expression, verb(:add))
 
   defp list do
-    schedules = Schedules.list()
+    schedules = Enum.map(Schedules.list(), &ScheduleFormat.entry/1)
     {:ok, %{count: length(schedules), schedules: schedules}, %{}}
   end
 
@@ -59,14 +64,14 @@ defmodule YmerNode.Mcp.Tools.Schedules.Actions do
     end
   end
 
-  defp update(name, data) do
+  defp update(id, data) do
     with {:ok, changes} <- optional(data, verb(:update)) do
-      name |> Schedules.update(changes) |> answered(verb(:update))
+      id |> Schedules.update(changes) |> answered(verb(:update))
     end
   end
 
-  defp remove(name) do
-    case Schedules.remove(name) do
+  defp remove(id) do
+    case Schedules.remove(id) do
       {:ok, schedule} -> {:ok, %{removed: schedule.name}, %{}}
       {:error, reason} -> {:error, {reason, %{action_verb: verb(:remove)}}}
     end
@@ -91,7 +96,7 @@ defmodule YmerNode.Mcp.Tools.Schedules.Actions do
   defp typed(false, {key, _field, expected, value}, _taken, verb),
     do: {:halt, Helpers.wrong_type(key, expected, value, verb)}
 
-  defp answered({:ok, entry}, _verb), do: {:ok, entry, %{}}
+  defp answered({:ok, entry}, _verb), do: {:ok, ScheduleFormat.entry(entry), %{}}
   defp answered({:error, reason}, verb), do: {:error, {reason, %{action_verb: verb}}}
 
   defp verb(:add), do: "add a schedule"

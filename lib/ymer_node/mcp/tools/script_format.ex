@@ -31,11 +31,11 @@ defmodule YmerNode.Mcp.Tools.ScriptFormat do
 
   `accepted?` becomes `accepted` and `loaded?` becomes `loaded`: a trailing
   question mark is Elixir's convention for a predicate and means nothing on the
-  wire.
+  wire. `name` becomes `id`, the key every action that acts on a script takes.
   """
   def summary(entry) when is_map(entry) do
     %{
-      name: entry.name,
+      id: entry.name,
       kind: Map.get(entry, :kind),
       version: Map.get(entry, :version),
       description: entry.description,
@@ -53,7 +53,8 @@ defmodule YmerNode.Mcp.Tools.ScriptFormat do
   contract, the acceptance time, the declarations, each action's whole schema,
   and the code where it was asked for. A script adds the libraries it declares,
   each with the version this node holds; a library adds its API and the scripts
-  that declare it.
+  that declare it. Each row of `libraries` and `dependents` is a reference to
+  another row of the script collection, so it is keyed `script_id`, not `id`.
   """
   def detail(entry) when is_map(entry) do
     entry
@@ -66,9 +67,9 @@ defmodule YmerNode.Mcp.Tools.ScriptFormat do
       actions: actions(entry.actions),
       warnings: entry.warnings,
       code: entry.code,
-      libraries: Map.get(entry, :libraries),
+      libraries: related(Map.get(entry, :libraries)),
       api: Map.get(entry, :api),
-      dependents: Map.get(entry, :dependents)
+      dependents: related(Map.get(entry, :dependents))
     })
     |> Helpers.compact()
   end
@@ -76,7 +77,8 @@ defmodule YmerNode.Mcp.Tools.ScriptFormat do
   @doc """
   What `check` answers: the same view of a candidate that never became a row, so
   there is no origin, no acceptance and no boot to report — plus `existing`,
-  which says whether this node already holds a script of that name.
+  which says whether this node already holds a script of that name. The name
+  the code derives to is its `id`, the one `update` takes.
 
   `existing` is never left out, for the reason the write mark is not: `true`
   means `create` would be refused and `update` is the call to make, and it is
@@ -89,7 +91,7 @@ defmodule YmerNode.Mcp.Tools.ScriptFormat do
   """
   def checked(compiled) when is_map(compiled) do
     %{
-      name: compiled.name,
+      id: compiled.name,
       kind: kind(Map.get(compiled, :kind)),
       version: Map.get(compiled, :version),
       description: compiled.description,
@@ -126,6 +128,15 @@ defmodule YmerNode.Mcp.Tools.ScriptFormat do
       timeout: Map.get(schema, :timeout)
     }
     |> Helpers.compact()
+  end
+
+  # The rows `detail/1` keys `script_id`.
+  defp related(nil), do: nil
+
+  defp related(rows) when is_list(rows) do
+    Enum.map(rows, fn %{name: name} = row ->
+      row |> Map.delete(:name) |> Map.put(:script_id, name)
+    end)
   end
 
   defp kind(nil), do: nil

@@ -40,7 +40,7 @@ defmodule YmerNode.Mcp.Tools.ScriptFormatTest do
   describe "summary/1" do
     test "renames the predicates and stringifies the action names" do
       assert ScriptFormat.summary(@entry) == %{
-               name: "hex",
+               id: "hex",
                description: "packages on hex.pm",
                origin: "authored",
                accepted: true,
@@ -120,7 +120,7 @@ defmodule YmerNode.Mcp.Tools.ScriptFormatTest do
         })
         |> ScriptFormat.detail()
 
-      assert detail.name == "hex"
+      assert detail.id == "hex"
       assert detail.contract == 1
       assert detail.accepted_at == "2026-09-09T08:30:00Z"
       assert detail.declarations["hosts"] == ["hex.pm"]
@@ -159,7 +159,10 @@ defmodule YmerNode.Mcp.Tools.ScriptFormatTest do
       libraries = [%{name: "crosskey", requirement: "~> 1.0", version: "1.2.0"}]
 
       script = ScriptFormat.detail(Map.merge(base, %{actions: @schemas, libraries: libraries}))
-      assert script.libraries == libraries
+
+      assert script.libraries == [
+               %{script_id: "crosskey", requirement: "~> 1.0", version: "1.2.0"}
+             ]
 
       api = [
         %{name: "Library.Crosskey.account/1", signature: "account(context)", doc: "Options."}
@@ -174,7 +177,7 @@ defmodule YmerNode.Mcp.Tools.ScriptFormatTest do
 
       assert library.kind == "library"
       assert library.api == api
-      assert library.dependents == dependents
+      assert library.dependents == [%{script_id: "jira", requirement: "~> 1.0"}]
       assert library.actions == %{}
     end
   end
@@ -192,7 +195,7 @@ defmodule YmerNode.Mcp.Tools.ScriptFormatTest do
           existing: true
         })
 
-      assert checked.name == "hex"
+      assert checked.id == "hex"
       assert checked.contract == 1
       assert %{"package" => %{write: false}} = checked.actions
       assert checked.existing == true

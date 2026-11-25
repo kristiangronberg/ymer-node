@@ -39,7 +39,7 @@ defmodule YmerNode.Mcp.Tools.References.FormatTest do
       formatted = Format.reference(reference(%{uri: uri}), classification)
 
       assert formatted.source == "tracker"
-      assert formatted.recipe.params["script"] == "tracker"
+      assert formatted.recipe.params["id"] == "tracker"
       assert formatted.recipe.params["args"] == %{"url" => uri}
     end
 

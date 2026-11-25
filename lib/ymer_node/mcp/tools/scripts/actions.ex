@@ -39,22 +39,22 @@ defmodule YmerNode.Mcp.Tools.Scripts.Actions do
   def run(:browser, data) when is_map(data), do: {:ok, BrowserService.status(), %{}}
   def run(:info, %{"name" => name}) when is_binary(name), do: info(name)
 
-  def run(:describe, %{"script" => script} = data) when is_binary(script),
-    do: describe(script, Map.get(data, "code", false))
+  def run(:describe, %{"id" => id} = data) when is_binary(id),
+    do: describe(id, Map.get(data, "code", false))
 
-  def run(:run, %{"script" => script, "action" => action} = data)
-      when is_binary(script) and is_binary(action),
-      do: run_action(script, action, Map.get(data, "args", %{}))
+  def run(:run, %{"id" => id, "action" => action} = data)
+      when is_binary(id) and is_binary(action),
+      do: run_action(id, action, Map.get(data, "args", %{}))
 
   # The wrong-typed twins, after every guarded head.
   def run(:info, %{"name" => name}),
     do: Helpers.wrong_type("name", "a string", name, "render a package's docs")
 
-  def run(:describe, %{"script" => script}),
-    do: Helpers.wrong_type("script", "a string", script, "describe a script")
+  def run(:describe, %{"id" => id}),
+    do: Helpers.wrong_type("id", "a string", id, "describe a script")
 
-  def run(:run, %{"script" => script}) when not is_binary(script),
-    do: Helpers.wrong_type("script", "a string", script, "run a script")
+  def run(:run, %{"id" => id}) when not is_binary(id),
+    do: Helpers.wrong_type("id", "a string", id, "run a script")
 
   def run(:run, %{"action" => action}),
     do: Helpers.wrong_type("action", "a string", action, "run a script")
@@ -78,8 +78,8 @@ defmodule YmerNode.Mcp.Tools.Scripts.Actions do
     end
   end
 
-  defp describe(script, code?) when is_boolean(code?) do
-    case Scripts.describe(script, code: code?) do
+  defp describe(id, code?) when is_boolean(code?) do
+    case Scripts.describe(id, code: code?) do
       {:ok, entry} ->
         detail = ScriptFormat.detail(entry)
         {:ok, detail, hint_context(detail)}
@@ -89,17 +89,17 @@ defmodule YmerNode.Mcp.Tools.Scripts.Actions do
     end
   end
 
-  defp describe(_script, code?),
+  defp describe(_id, code?),
     do: Helpers.wrong_type("code", "true or false", code?, "describe a script")
 
-  defp run_action(script, action, args) when is_map(args) do
-    case Scripts.run(script, action, args) do
-      {:ok, result} -> {:ok, %{script: script, action: action, result: result}, %{}}
+  defp run_action(id, action, args) when is_map(args) do
+    case Scripts.run(id, action, args) do
+      {:ok, result} -> {:ok, %{id: id, action: action, result: result}, %{}}
       {:error, reason} -> {:error, {reason, %{action_verb: "run a script"}}}
     end
   end
 
-  defp run_action(_script, _action, args),
+  defp run_action(_id, _action, args),
     do: Helpers.wrong_type("args", "an object", args, "run a script")
 
   # A run hint only where a run would actually be served. `Map.keys/1` over the
@@ -109,13 +109,13 @@ defmodule YmerNode.Mcp.Tools.Scripts.Actions do
   # sharing needs the bytes and nothing else.
   defp hint_context(detail), do: Map.merge(runnable(detail), shareable(detail))
 
-  defp runnable(%{accepted: true, loaded: true, name: name, actions: actions})
+  defp runnable(%{accepted: true, loaded: true, id: id, actions: actions})
        when map_size(actions) > 0 do
-    %{script: name, action: actions |> Map.keys() |> Enum.min()}
+    %{id: id, action: actions |> Map.keys() |> Enum.min()}
   end
 
   defp runnable(_detail), do: %{}
 
-  defp shareable(%{name: name, code: code}) when is_binary(code), do: %{script: name, code: true}
+  defp shareable(%{id: id, code: code}) when is_binary(code), do: %{id: id, code: true}
   defp shareable(_detail), do: %{}
 end

@@ -21,12 +21,12 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Actions do
   def run(:check, %{"code" => code}) when is_binary(code), do: check(code)
   def run(:create, %{"code" => code}) when is_binary(code), do: create(code)
 
-  def run(:update, %{"script" => script, "code" => code})
-      when is_binary(script) and is_binary(code),
-      do: update(script, code)
+  def run(:update, %{"id" => id, "code" => code})
+      when is_binary(id) and is_binary(code),
+      do: update(id, code)
 
-  def run(:accept, %{"script" => script}) when is_binary(script), do: accept(script)
-  def run(:remove, %{"script" => script}) when is_binary(script), do: remove(script)
+  def run(:accept, %{"id" => id}) when is_binary(id), do: accept(id)
+  def run(:remove, %{"id" => id}) when is_binary(id), do: remove(id)
 
   # The wrong-typed twins, after every guarded head.
   def run(:check, %{"code" => code}),
@@ -35,17 +35,17 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Actions do
   def run(:create, %{"code" => code}),
     do: Helpers.wrong_type("code", "a string", code, "create a script")
 
-  def run(:update, %{"script" => script}) when not is_binary(script),
-    do: Helpers.wrong_type("script", "a string", script, "update a script")
+  def run(:update, %{"id" => id}) when not is_binary(id),
+    do: Helpers.wrong_type("id", "a string", id, "update a script")
 
   def run(:update, %{"code" => code}),
     do: Helpers.wrong_type("code", "a string", code, "update a script")
 
-  def run(:accept, %{"script" => script}),
-    do: Helpers.wrong_type("script", "a string", script, "accept a script")
+  def run(:accept, %{"id" => id}),
+    do: Helpers.wrong_type("id", "a string", id, "accept a script")
 
-  def run(:remove, %{"script" => script}),
-    do: Helpers.wrong_type("script", "a string", script, "remove a script")
+  def run(:remove, %{"id" => id}),
+    do: Helpers.wrong_type("id", "a string", id, "remove a script")
 
   # An empty hint context: the hint steers at `create` and needs nothing from
   # here — the caller holds the code, and a context carrying it would put the
@@ -59,12 +59,12 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Actions do
 
   defp create(code), do: written(Scripts.create(code), "create a script")
 
-  defp update(script, code), do: written(Scripts.update(script, code), "update a script")
+  defp update(id, code), do: written(Scripts.update(id, code), "update a script")
 
-  defp accept(script), do: written(Scripts.accept(script), "accept a script")
+  defp accept(id), do: written(Scripts.accept(id), "accept a script")
 
-  defp remove(script) do
-    case Scripts.remove(script) do
+  defp remove(id) do
+    case Scripts.remove(id) do
       {:ok, removed} -> {:ok, %{removed: removed.script.name, schedules: removed.schedules}, %{}}
       {:error, reason} -> {:error, {reason, %{action_verb: "remove a script"}}}
     end
@@ -76,7 +76,7 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.Actions do
   # rendered refusal like any other, never a match failing at the boundary.
   defp written({:ok, script}, verb) do
     case Scripts.describe(script.name) do
-      {:ok, entry} -> {:ok, ScriptFormat.detail(entry), %{script: script.name}}
+      {:ok, entry} -> {:ok, ScriptFormat.detail(entry), %{id: script.name}}
       {:error, reason} -> {:error, {reason, %{action_verb: verb}}}
     end
   end

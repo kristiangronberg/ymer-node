@@ -13,7 +13,7 @@ defmodule YmerNode.Mcp.Tools.References.ErrorsTest do
     assert Errors.format(:not_found) =~ "Verify the id"
     assert Errors.format(:invalid_id) =~ "positive integer"
     assert Errors.format(:empty_query) =~ "omit it and filter instead"
-    assert Errors.format(:empty_find) =~ "query, tags, or a source"
+    assert Errors.format(:empty_find) =~ "q, tags, or source"
     assert Errors.format(:empty_find) =~ "list"
     assert Errors.format(:invalid_tags) =~ "JSON array"
     assert Errors.format(:invalid_limit) =~ "1–100"

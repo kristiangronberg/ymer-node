@@ -21,11 +21,11 @@ defmodule YmerNode.Mcp.Tools.References.Errors do
   def message(:invalid_id, _ctx), do: "Invalid reference id. Provide a positive integer id."
 
   def message(:empty_query, _ctx),
-    do: "Search query cannot be empty. Provide free text, or omit it and filter instead."
+    do: "`q` cannot be empty. Provide free text, or omit it and filter instead."
 
   def message(:empty_find, _ctx),
     do:
-      "find needs at least one criterion: a query, tags, or a source. " <>
+      "find needs at least one criterion: q, tags, or source. " <>
         "Use `list` to browse the whole registry."
 
   def message(:invalid_tags, _ctx),

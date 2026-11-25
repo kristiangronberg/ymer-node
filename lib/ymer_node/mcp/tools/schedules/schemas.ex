@@ -6,18 +6,18 @@ defmodule YmerNode.Mcp.Tools.Schedules.Schemas do
   firing skips.
   """
 
-  @name %{
+  @id %{
     "type" => "string",
     "description" =>
-      "The schedule's name, unique on this node — lowercase letters, digits, - and " <>
+      "The schedule's id: its name, unique on this node — lowercase letters, digits, - and " <>
         "_, starting with a letter or digit. Every other action addresses it by this.",
     "minLength" => 1,
     "examples" => ["morning-report", "hourly-ui"]
   }
 
-  @script %{
+  @script_id %{
     "type" => "string",
-    "description" => "The script to run, by name — `scripts list` names them.",
+    "description" => "The script to run, by its id — `scripts list` gives it.",
     "minLength" => 1,
     "examples" => ["hex"]
   }
@@ -64,18 +64,18 @@ defmodule YmerNode.Mcp.Tools.Schedules.Schemas do
     add: %{
       description: "Add a schedule",
       properties: %{
-        "name" => @name,
-        "script" => @script,
+        "id" => @id,
+        "script_id" => @script_id,
         "action" => @action,
         "args" => @args,
         "cron_expression" => @cron_expression,
         "lifetime" => @lifetime
       },
-      required: ["name", "script", "action", "cron_expression"],
+      required: ["id", "script_id", "action", "cron_expression"],
       defaults: %{"args" => %{}},
       notes:
         "Refused now, rather than at a firing nobody watches: a taken or malformed " <>
-          "name; a cron expression that is not five fields or a nickname — @reboot, " <>
+          "id; a cron expression that is not five fields or a nickname — @reboot, " <>
           "a sixth year field and a short form are refused; a lifetime that is " <>
           "malformed, already past, or a bare date with no time; a script that is " <>
           "unknown or not accepted; an action it does not serve; args its schema " <>
@@ -85,8 +85,8 @@ defmodule YmerNode.Mcp.Tools.Schedules.Schemas do
           "skipped, never caught up, and so is one while this schedule's previous " <>
           "run is still in flight. The args are stored and listed as given — a key " <>
           "the action does not declare is let through, not refused — so a secret " <>
-          "never goes in them. A name starting reference- is refused: those are " <>
-          "the watches' names.",
+          "never goes in them. An id starting reference- is refused: those are " <>
+          "the watches' ids.",
       related: ["list", "update", "remove"]
     },
     list: %{
@@ -95,13 +95,13 @@ defmodule YmerNode.Mcp.Tools.Schedules.Schemas do
       required: [],
       defaults: %{},
       notes:
-        "Every schedule by name: its script, action, args and cron expression; " <>
+        "Every schedule by id: its script_id, action, args and cron expression; " <>
           "active or expired; its next firing and its end; and its last run — when " <>
           "it fired, ok, refused, error or timeout, the runner's message, how long " <>
           "it took. refused means the run never started: fix the schedule, or " <>
           "accept the script. error means the script ran and failed. A skipped " <>
-          "firing leaves no trace. A watch — named reference-<id> — carries " <>
-          "watch: {reference: id} in place of a script, action and args: it keeps " <>
+          "firing leaves no trace. A watch, whose id is reference-<id>, carries " <>
+          "watch: {reference_id: id} in place of a script_id, action and args: it keeps " <>
           "that reference's cache entry current, each firing running whichever " <>
           "script fetches the reference then.",
       related: ["add", "update", "remove"]
@@ -109,12 +109,12 @@ defmodule YmerNode.Mcp.Tools.Schedules.Schemas do
     update: %{
       description: "Change a schedule's cron expression, args or lifetime",
       properties: %{
-        "name" => @name,
+        "id" => @id,
         "cron_expression" => @cron_expression,
         "args" => @args,
         "lifetime" => @lifetime
       },
-      required: ["name"],
+      required: ["id"],
       defaults: %{},
       notes:
         "Any of the three, each checked as at add; the last run is kept. A " <>
@@ -127,8 +127,8 @@ defmodule YmerNode.Mcp.Tools.Schedules.Schemas do
     },
     remove: %{
       description: "Remove a schedule",
-      properties: %{"name" => @name},
-      required: ["name"],
+      properties: %{"id" => @id},
+      required: ["id"],
       defaults: %{},
       notes:
         "Deletes the schedule; a run already in flight finishes. Removing a script " <>

@@ -74,7 +74,7 @@ defmodule YmerNode.References.SeamTest do
       seed_reference!("https://elixir-lang.org/docs")
       flush()
 
-      assert {:ok, _answer, %{}} = Actions.run(:find, %{"query" => "docs"})
+      assert {:ok, _answer, %{}} = Actions.run(:find, %{"q" => "docs"})
       assert scripts_queries() == 1
     end
 

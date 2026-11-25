@@ -16,9 +16,9 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.SchemasTest do
   test "requires what each action cannot work without" do
     assert Schemas.all().check.required == ["code"]
     assert Schemas.all().create.required == ["code"]
-    assert Schemas.all().update.required == ["script", "code"]
-    assert Schemas.all().accept.required == ["script"]
-    assert Schemas.all().remove.required == ["script"]
+    assert Schemas.all().update.required == ["id", "code"]
+    assert Schemas.all().accept.required == ["id"]
+    assert Schemas.all().remove.required == ["id"]
   end
 
   @tag doc: """
@@ -92,8 +92,8 @@ defmodule YmerNode.Mcp.Tools.ScriptAuthor.SchemasTest do
     assert Schemas.all().remove.notes =~ "A library any script declares is refused"
   end
 
-  test "the script argument names a library as well" do
-    assert Schemas.all().update.properties["script"]["description"] =~
+  test "the id names a library as well" do
+    assert Schemas.all().update.properties["id"]["description"] =~
              ~s|`Library.Crosskey` is "crosskey"|
   end
 end

@@ -287,8 +287,24 @@ defmodule YmerNode do
   `YmerNode.Mcp.Tools.Schedules` and `YmerNode.Mcp.Tools.Messages` are the tools
   themselves, each a thin boundary over its own context;
   `YmerNode.Mcp.Tools.Helpers` holds the handful of shaping functions their
-  action layers share, and `YmerNode.Mcp.Tools.ScriptFormat` the rendering the
-  two script tools share.
+  action layers share, `YmerNode.Mcp.Tools.ScriptFormat` the rendering the
+  two script tools share, and `YmerNode.Mcp.Tools.ScheduleFormat` the rendering
+  `schedules` and `references` share.
+
+  The naming rule: a parameter's name says what it is for, and one purpose has
+  one name on every tool and action: the entity an action acts on is `id`; a
+  reference to another entity is `<entity>_id`; the free-text filter is `q`; and
+  an answer that gives back a value an input takes gives it under the input's
+  name. It reaches the entities the node stores — scripts and libraries,
+  schedules, references — so a key read from an answer works in the next call.
+  A thread, a handle, a table, a package and a reference's `source` keep names of
+  their own. A value an answer names by what happened to it keeps that name, such
+  as `removed`, and a list of ids stands under a plural, such as `schedules`. The
+  wire's names live in the tools' own layer: the context modules
+  and the operator CLI keep theirs. The fetch recipe is the one exception: it is a
+  call the context builds for a caller to send, so its params carry the wire's
+  names where `YmerNode.References.Sources` builds it and
+  `YmerNode.References.Cache` reads it.
 
   Running and authoring are two tools rather than one so that a client can be
   granted the first without the second: what runs is bounded by what has been

@@ -77,7 +77,7 @@ defmodule YmerNode.Mcp.Tools.References.Format do
 
   defp stamps(reference, entry) do
     %{
-      reference: reference.id,
+      id: reference.id,
       format: entry.format,
       size_bytes: entry.size_bytes,
       fetched_at: format_datetime(entry.fetched_at),
